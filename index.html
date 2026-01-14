@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Conference 2026</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+            color: #333;
+        }
+
+        header {
+            background: #333;
+            color: #fff;
+            padding: 1rem 0;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+        }
+
+        main {
+            padding: 1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .search-container {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        #searchInput {
+            width: 80%;
+            padding: 0.8rem;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-size: 1rem;
+        }
+
+        .schedule-container .time-slot {
+            background: #fff;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 5px solid #333;
+        }
+
+        .schedule-container .break {
+            border-left-color: #f0ad4e;
+        }
+
+        .schedule-container h2 {
+            margin-top: 0;
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        .schedule-container .meta {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .schedule-container .speakers {
+            font-weight: bold;
+        }
+
+        .schedule-container .category {
+            display: inline-block;
+            background: #eee;
+            color: #333;
+            padding: 0.3rem 0.6rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+        }
+
+        .schedule-container p {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Tech Conference 2026</h1>
+        <p>A one-day event for tech enthusiasts</p>
+    </header>
+    <main>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search by category (e.g., AI, Web, Cloud)...">
+        </div>
+        <div id="schedule" class="schedule-container"></div>
+    </main>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const talks = [
+                {
+                    time: "10:00 - 11:00",
+                    title: "The Future of Artificial Intelligence",
+                    speakers: ["Dr. Evelyn Reed"],
+                    category: ["AI", "Machine Learning"],
+                    description: "A deep dive into the latest advancements in AI and what we can expect in the coming years. From large language models to autonomous systems, we'll explore the future of intelligent technology."
+                },
+                {
+                    time: "11:10 - 12:10",
+                    title: "Building Scalable Web Applications",
+                    speakers: ["Johnathan Chen", "Maria Garcia"],
+                    category: ["Web", "Cloud"],
+                    description: "This talk covers the best practices for designing and deploying web applications that can handle millions of users. We'll discuss microservices, serverless architectures, and modern deployment strategies."
+                },
+                {
+                    time: "12:20 - 13:20",
+                    title: "Cybersecurity in a Post-Quantum World",
+                    speakers: ["Samira Khan"],
+                    category: ["Security", "Cryptography"],
+                    description: "Quantum computers pose a significant threat to our current cryptographic standards. Learn about the upcoming challenges and the new generation of quantum-resistant cryptography."
+                },
+                {
+                    time: "14:20 - 15:20",
+                    title: "The Rise of Edge Computing",
+                    speakers: ["Ben Carter"],
+                    category: ["Cloud", "IoT"],
+                    description: "Edge computing is bringing computation closer to the data source. Discover how this paradigm shift is impacting IoT, real-time applications, and the overall architecture of the internet."
+                },
+                {
+                    time: "15:30 - 16:30",
+                    title: "Modern Frontend Development with WebAssembly",
+                    speakers: ["Aisha Sharma", "Leo Kim"],
+                    category: ["Web", "Performance"],
+                    description: "Explore how WebAssembly is unlocking new possibilities for web development, enabling near-native performance for complex applications directly in the browser."
+                },
+                {
+                    time: "16:40 - 17:40",
+                    title: "Ethical AI: Bias, Fairness, and Transparency",
+                    speakers: ["Dr. Marcus Wright"],
+                    category: ["AI", "Ethics"],
+                    description: "As AI becomes more integrated into our lives, it's crucial to address the ethical implications. This talk will discuss the challenges of bias in machine learning and the importance of building fair and transparent AI systems."
+                }
+            ];
+
+            const scheduleLayout = [
+                { type: 'talk', index: 0 },
+                { type: 'break', title: 'Transition' },
+                { type: 'talk', index: 1 },
+                { type: 'break', title: 'Transition' },
+                { type: 'talk', index: 2 },
+                { type: 'break', title: 'Lunch Break', time: '13:20 - 14:20' },
+                { type: 'talk', index: 3 },
+                { type: 'break', title: 'Transition' },
+                { type: 'talk', index: 4 },
+                { type: 'break', title: 'Transition' },
+                { type: 'talk', index: 5 }
+            ];
+
+            const scheduleContainer = document.getElementById('schedule');
+            const searchInput = document.getElementById('searchInput');
+
+            const renderSchedule = (filter = '') => {
+                scheduleContainer.innerHTML = '';
+                const filterLowerCase = filter.toLowerCase();
+
+                scheduleLayout.forEach(item => {
+                    if (item.type === 'talk') {
+                        const talk = talks[item.index];
+                        const categoriesLowerCase = talk.category.map(c => c.toLowerCase());
+                        
+                        if (filter === '' || categoriesLowerCase.some(c => c.includes(filterLowerCase))) {
+                            const talkElement = document.createElement('div');
+                            talkElement.classList.add('time-slot');
+                            talkElement.innerHTML = `
+                                <div class="meta">${talk.time}</div>
+                                <h2>${talk.title}</h2>
+                                <div class="meta">
+                                    <span class="speakers">${talk.speakers.join(', ')}</span>
+                                </div>
+                                <p>${talk.description}</p>
+                                <div class="meta" style="margin-top: 1rem;">
+                                    ${talk.category.map(c => `<span class="category">${c}</span>`).join('')}
+                                </div>
+                            `;
+                            scheduleContainer.appendChild(talkElement);
+                        }
+                    } else if (item.type === 'break' && filter === '') {
+                        const breakElement = document.createElement('div');
+                        breakElement.classList.add('time-slot', 'break');
+                        let timeMeta = item.time ? `<div class="meta">${item.time}</div>` : '';
+                        if(item.title === 'Transition') {
+                            timeMeta = '';
+                        }
+
+                        breakElement.innerHTML = `
+                            ${timeMeta}
+                            <h2>${item.title}</h2>
+                        `;
+                        scheduleContainer.appendChild(breakElement);
+                    }
+                });
+            };
+
+            searchInput.addEventListener('input', () => {
+                renderSchedule(searchInput.value);
+            });
+
+            renderSchedule();
+        });
+    </script>
+</body>
+</html>
